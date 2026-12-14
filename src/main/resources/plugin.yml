@@ -1,0 +1,13 @@
+name: ReviveTotem
+version: 1.0.0
+main: dev.revive.ReviveTotem
+api-version: '26.1'
+description: Hardcore revive totem with GUI, nether star ritual and lightning.
+commands:
+  revivetotem:
+    description: Give yourself or someone a Totem of Revival
+    usage: /revivetotem give [player]
+    permission: revivetotem.give
+permissions:
+  revivetotem.give:
+    default: op

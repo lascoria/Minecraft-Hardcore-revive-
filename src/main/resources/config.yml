@@ -1,0 +1,17 @@
+# Crafting recipe of the Totem of Revival (shaped).
+# Each letter in the shape must be listed under ingredients (Bukkit Material names).
+# Use a space for an empty slot.
+recipe:
+  shape:
+    - "DGD"
+    - "NTN"
+    - "DGD"
+  ingredients:
+    D: DIAMOND_BLOCK
+    G: GOLD_BLOCK
+    N: NETHER_STAR
+    T: TOTEM_OF_UNDYING
+
+# true  = real lightning (can burn/damage the revived player and set fire)
+# false = visual + sound only (safe)
+real-lightning: false
