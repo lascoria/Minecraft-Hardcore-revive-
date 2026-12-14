@@ -9,7 +9,7 @@ recipe:
   ingredients:
     D: DIAMOND_BLOCK
     G: GOLD_BLOCK
-    N: NETHER_STAR
+    N: NETHERITE_INGOT
     T: TOTEM_OF_UNDYING
 
 # true  = real lightning (can burn/damage the revived player and set fire)
