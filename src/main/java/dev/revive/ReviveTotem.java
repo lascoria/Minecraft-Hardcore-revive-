@@ -82,7 +82,7 @@ public class ReviveTotem extends JavaPlugin implements Listener {
             m.lore(List.of(
                     Component.text("Right-click to choose a dead player.", NamedTextColor.GRAY)
                             .decoration(TextDecoration.ITALIC, false),
-                    Component.text("Then drop a Nether Star in water.", NamedTextColor.GRAY)
+                    Component.text("Then drop this totem in water.", NamedTextColor.GRAY)
                             .decoration(TextDecoration.ITALIC, false)));
             m.setEnchantmentGlintOverride(true);
             m.getPersistentDataContainer().set(totemKey, PersistentDataType.BYTE, (byte) 1);
@@ -106,9 +106,13 @@ public class ReviveTotem extends JavaPlugin implements Listener {
                     r.setIngredient(k.charAt(0), Material.valueOf(ing.getString(k, "AIR").toUpperCase()));
                 }
             }
-            Bukkit.addRecipe(r);
+            Bukkit.removeRecipe(recipeKey);
+            boolean ok = Bukkit.addRecipe(r);
+            getLogger().info("Totem of Revival recipe registered: " + ok + " shape=" + shape);
+            for (Player online : Bukkit.getOnlinePlayers()) online.discoverRecipe(recipeKey);
         } catch (Exception e) {
-            getLogger().severe("Invalid recipe in config.yml: " + e.getMessage());
+            getLogger().severe("Invalid recipe in config.yml: " + e);
+            e.printStackTrace();
         }
     }
 
@@ -152,6 +156,7 @@ public class ReviveTotem extends JavaPlugin implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
+        p.discoverRecipe(recipeKey);
         if (dead.contains(p.getUniqueId())) p.setGameMode(GameMode.SPECTATOR);
     }
 
@@ -181,11 +186,6 @@ public class ReviveTotem extends JavaPlugin implements Listener {
         ItemStack item = p.getInventory().getItem(e.getHand());
         if (!isTotem(item)) return;
         e.setCancelled(true);
-
-        if (pending.containsKey(p.getUniqueId())) {
-            p.sendMessage(Component.text("You already chose someone. Drop a Nether Star in water!", NamedTextColor.RED));
-            return;
-        }
 
         List<Player> candidates = new ArrayList<>();
         for (Player o : Bukkit.getOnlinePlayers()) {
@@ -233,22 +233,16 @@ public class ReviveTotem extends JavaPlugin implements Listener {
             return;
         }
 
-        // consume one totem
-        EquipmentSlot used = isTotem(p.getInventory().getItemInMainHand()) ? EquipmentSlot.HAND
-                : isTotem(p.getInventory().getItemInOffHand()) ? EquipmentSlot.OFF_HAND : null;
-        if (used == null) {
+        if (!isTotem(p.getInventory().getItemInMainHand()) && !isTotem(p.getInventory().getItemInOffHand())) {
             p.sendMessage(Component.text("You need to hold the Totem of Revival.", NamedTextColor.RED));
             p.closeInventory();
             return;
         }
-        ItemStack stack = p.getInventory().getItem(used);
-        stack.setAmount(stack.getAmount() - 1);
-        p.getInventory().setItem(used, stack.getAmount() <= 0 ? null : stack);
 
         pending.put(p.getUniqueId(), targetId);
         p.closeInventory();
         p.sendMessage(Component.text("Ritual started for " + target.getName() + "!", NamedTextColor.GOLD));
-        p.sendMessage(Component.text("Now drop a Nether Star into WATER. " + target.getName()
+        p.sendMessage(Component.text("Now DROP the Totem of Revival into WATER. " + target.getName()
                 + " will rise there struck by lightning.", NamedTextColor.AQUA));
     }
 
@@ -258,7 +252,7 @@ public class ReviveTotem extends JavaPlugin implements Listener {
     public void onDrop(PlayerDropItemEvent e) {
         Player p = e.getPlayer();
         if (!pending.containsKey(p.getUniqueId())) return;
-        if (e.getItemDrop().getItemStack().getType() != Material.NETHER_STAR) return;
+        if (!isTotem(e.getItemDrop().getItemStack())) return;
         stars.put(e.getItemDrop().getUniqueId(), p.getUniqueId());
     }
 
@@ -344,7 +338,14 @@ public class ReviveTotem extends JavaPlugin implements Listener {
                     NamedTextColor.GREEN));
             return true;
         }
-        sender.sendMessage(Component.text("Usage: /revivetotem give [player]", NamedTextColor.RED));
+        if (args.length >= 1 && args[0].equalsIgnoreCase("recipe")) {
+            sender.sendMessage(Component.text("Recipe shape: " + getConfig().getStringList("recipe.shape"), NamedTextColor.GOLD));
+            ConfigurationSection ing = getConfig().getConfigurationSection("recipe.ingredients");
+            if (ing != null) for (String k : ing.getKeys(false))
+                sender.sendMessage(Component.text(k + " = " + ing.getString(k), NamedTextColor.YELLOW));
+            return true;
+        }
+        sender.sendMessage(Component.text("Usage: /revivetotem <give [player] | recipe>", NamedTextColor.RED));
         return true;
     }
 }
