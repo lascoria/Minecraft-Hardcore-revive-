@@ -72,7 +72,7 @@ public class ReviveTotem extends JavaPlugin implements Listener {
         saveDead();
     }
 
-    // ------------------------------------------------------------------ item + recipe
+    //item + recipe
 
     private ItemStack createTotem() {
         ItemStack item = new ItemStack(Material.TOTEM_OF_UNDYING);
@@ -116,7 +116,7 @@ public class ReviveTotem extends JavaPlugin implements Listener {
         }
     }
 
-    // ------------------------------------------------------------------ dead players storage
+    //dead players storage
 
     private void loadDead() {
         if (!dataFile.exists()) return;
@@ -137,7 +137,7 @@ public class ReviveTotem extends JavaPlugin implements Listener {
         }
     }
 
-    // ------------------------------------------------------------------ death / respawn / join
+    // death / respawn / join
 
     @EventHandler
     public void onDeath(PlayerDeathEvent e) {
@@ -170,7 +170,7 @@ public class ReviveTotem extends JavaPlugin implements Listener {
         if (isTotem(used)) e.setCancelled(true);
     }
 
-    // ------------------------------------------------------------------ GUI
+    //  GUI
 
     public static class ReviveGui implements InventoryHolder {
         final Map<Integer, UUID> slots = new HashMap<>();
@@ -246,7 +246,7 @@ public class ReviveTotem extends JavaPlugin implements Listener {
                 + " will rise there struck by lightning.", NamedTextColor.AQUA));
     }
 
-    // ------------------------------------------------------------------ nether star ritual
+    //nether star ritual
 
     @EventHandler
     public void onDrop(PlayerDropItemEvent e) {
@@ -322,7 +322,7 @@ public class ReviveTotem extends JavaPlugin implements Listener {
                 NamedTextColor.GOLD));
     }
 
-    // ------------------------------------------------------------------ command
+    // command
 
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
